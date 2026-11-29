@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -203,7 +203,7 @@
     <div class="topbar">
         <div class="brand">
             <div class="school-logo">
-                <img id="schoolLogoImg" src="coat-arms.png" alt="School Logo" onerror="console.warn('Logo coat-arms.png not found'); this.style.opacity=0.3;">
+                <img id="schoolLogoImg" src="coat-arms.png" alt="School Logo" onerror="handleLogoError(this)">
             </div>
             <div class="ministry">Ministry of Education</div>
             <h1 id="schoolNameHeader"> Student Result System </h1>
@@ -215,7 +215,7 @@
         <div class="modal-content">
             <button class="close-btn" id="closeLoginModal">&times;</button>
             <div class="modal-header">
-                <div class="modal-logo"><img src="coat_arms.png" alt="logo" onerror="console.warn('Logo coat_arms.png not found'); this.style.opacity=0.3;"></div>
+                <div class="modal-logo"><img src="coat-arms.png" alt="logo" onerror="handleLogoError(this)"></div>
                 <h2><i class="fas fa-user-circle" style="color:var(--gold);"></i> Sign In</h2>
                 <p>Select your role below</p>
             </div>
@@ -510,10 +510,32 @@
     (function() {
         "use strict";
 
+        /* ===== LOGO FALLBACK HANDLER ===== */
+        window.handleLogoError = function(img) {
+            var fallbacks = [
+                'coat-arms.png',
+                'coat_arms.png',
+                '/coat-arms.png',
+                'images/coat-arms.png',
+                'assets/coat-arms.png',
+                'public/coat-arms.png'
+            ];
+            var idx = parseInt(img.dataset.fbIndex || '0', 10);
+            var current = img.getAttribute('src') || '';
+            while (idx < fallbacks.length && fallbacks[idx] === current) idx++;
+            if (idx < fallbacks.length) {
+                img.dataset.fbIndex = String(idx + 1);
+                img.src = fallbacks[idx];
+            } else {
+                img.style.display = 'none';
+                if (img.parentElement) img.parentElement.style.display = 'none';
+                console.warn('Logo not found. Tried:', fallbacks);
+            }
+        };
+
         const SUPABASE_URL = 'https://injvpbahfqltozrsqcmc.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluanZwYmFoZnFsdG96cnNxY21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc5MDM0MzIsImV4cCI6MjEwMzQ3OTQzMn0.JoGibO2fqrw7sbmBbQ55EUKONQl94cqPTmkqxNoiXXk';
 
-        /* ===== 7 grades × 4 streams (A,B,C,D) = 28 classes ===== */
         const CLASS_DEFINITIONS = [
             { id: 'Form1_A', display: 'Form 1 A' }, { id: 'Form1_B', display: 'Form 1 B' }, { id: 'Form1_C', display: 'Form 1 C' }, { id: 'Form1_D', display: 'Form 1 D' },
             { id: 'Form2_A', display: 'Form 2 A' }, { id: 'Form2_B', display: 'Form 2 B' }, { id: 'Form2_C', display: 'Form 2 C' }, { id: 'Form2_D', display: 'Form 2 D' },
@@ -660,9 +682,9 @@
 
         const SCHOOL_CONFIG = {
             schools: {
-                'LGSS': { code:'LGSS', name:' Student Result System ', motto:'Centre of excellence', logo:'coat_arms.png', theme:{primary:'#1a237e',secondary:'#B8862E'}, location:'Mfurila District' },
-                'SMS':  { code:'SMS',  name:"St. Mary's Secondary School", motto:'Excellence Through Faith', logo:'coat_arms.png', theme:{primary:'#8B0000',secondary:'#DAA520'}, location:'Lusaka District' },
-                'NPS':  { code:'NPS',  name:'Northern Province School',  motto:'Knowledge is Power', logo:'coat_arms.png', theme:{primary:'#006400',secondary:'#FFD700'}, location:'Northern Province' }
+                'LGSS': { code:'LGSS', name:' Student Result System ', motto:'Centre of excellence', logo:'coat-arms.png', theme:{primary:'#1a237e',secondary:'#B8862E'}, location:'Mfurila District' },
+                'SMS':  { code:'SMS',  name:"St. Mary's Secondary School", motto:'Excellence Through Faith', logo:'coat-arms.png', theme:{primary:'#8B0000',secondary:'#DAA520'}, location:'Lusaka District' },
+                'NPS':  { code:'NPS',  name:'Northern Province School',  motto:'Knowledge is Power', logo:'coat-arms.png', theme:{primary:'#006400',secondary:'#FFD700'}, location:'Northern Province' }
             }
         };
 
@@ -673,7 +695,9 @@
             if (!school) return;
             document.getElementById('schoolNameHeader').textContent = school.name;
             document.getElementById('schoolMottoHeader').textContent = school.motto;
-            document.getElementById('schoolLogoImg').src = school.logo;
+            const logoImg = document.getElementById('schoolLogoImg');
+            logoImg.src = school.logo;
+            logoImg.dataset.fbIndex = '0';
             document.documentElement.style.setProperty('--marian-blue', school.theme.primary);
             document.documentElement.style.setProperty('--gold', school.theme.secondary);
             const footer = document.querySelector('.footer-note');
@@ -1790,28 +1814,28 @@
             analysisGradeDistribution.innerHTML = barsHtml;
 
             const isSingleSubject = !!subject;
-            let tableHtml = `<thead><tr><th>#</th><th>Rank</th><th>Student</th><th>Number</th>`;
-            if (!isSingleSubject) {
-                const subjList = [...new Set(rows.flatMap(r => Object.keys(r.subjectScores)))].sort();
-                subjList.forEach(s => tableHtml += `<th>${s}</th>`);
-            } else {
-                tableHtml += `<th>${subject} Score</th>`;
-            }
-            tableHtml += `<th>Average</th><th>Grade</th></tr></thead><tbody>`;
-
+            let tableHtml = `<thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student Number</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                    ${isSingleSubject ? '<th>Score</th>' : ''}
+                    <th>Average</th>
+                    <th>Grade</th>
+                </tr>
+            </thead><tbody>`;
             rows.forEach(r => {
-                tableHtml += `<tr><td>${r.rank}</td><td><strong>${r.rank}</strong></td><td>${r.name}</td><td>${r.number}</td>`;
-                if (!isSingleSubject) {
-                    const subjList = [...new Set(rows.flatMap(ro => Object.keys(ro.subjectScores)))].sort();
-                    subjList.forEach(s => {
-                        const sc = r.subjectScores[s];
-                        tableHtml += `<td>${sc != null ? sc : '-'}</td>`;
-                    });
-                } else {
-                    const sc = r.subjectScores[subject];
-                    tableHtml += `<td>${sc != null ? sc : '-'}</td>`;
-                }
-                tableHtml += `<td><strong>${r.average}</strong></td><td><span class="badge ${getGradeClass(r.average)}">${r.grade}</span></td></tr>`;
+                const cls = getGradeClass(r.average);
+                tableHtml += `<tr>
+                    <td>${r.rank}</td>
+                    <td>${escapeHtml(r.number)}</td>
+                    <td>${escapeHtml(r.name)}</td>
+                    <td>${escapeHtml(getClassDisplay(r.classId))}</td>
+                    ${isSingleSubject ? `<td>${r.average}%</td>` : ''}
+                    <td><strong>${r.average}%</strong></td>
+                    <td><span class="badge ${cls}">${r.grade}</span></td>
+                </tr>`;
             });
             tableHtml += '</tbody>';
             analysisTable.innerHTML = tableHtml;
@@ -1826,160 +1850,129 @@
         analysisDownloadExcelBtn.addEventListener('click', function() {
             if (!currentAnalysisData) return;
             const { rows, classId, subject, term, year, testType } = currentAnalysisData;
-            let testTypeLabel = '';
-            if (testType === 'test_1') testTypeLabel = 'Test 1';
-            else if (testType === 'mid_test') testTypeLabel = 'Mid Test';
-            else if (testType === 'end_term_test') testTypeLabel = 'End of Term Test';
-            else testTypeLabel = 'Combined';
-
-            const allSubjs = [...new Set(rows.flatMap(r => Object.keys(r.subjectScores)))].sort();
-            const exportRows = rows.map(r => {
-                const obj = { Rank: r.rank, Student: r.name, Number: r.number };
-                allSubjs.forEach(s => obj[s] = r.subjectScores[s] != null ? r.subjectScores[s] : '');
-                obj.Average = r.average;
-                obj.Grade = r.grade;
-                return obj;
+            const wsData = [
+                ['Rank', 'Student Number', 'Name', 'Class', 'Average', 'Grade']
+            ];
+            rows.forEach(r => {
+                wsData.push([r.rank, r.number, r.name, getClassDisplay(r.classId), r.average + '%', r.grade]);
             });
-
-            const ws = XLSX.utils.json_to_sheet(exportRows);
             const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
             XLSX.utils.book_append_sheet(wb, ws, 'Analysis');
-            XLSX.writeFile(wb, `Analysis_${getClassDisplay(classId) || 'All'}_${subject || 'All'}_T${term}_${year}.xlsx`);
+            const clsLabel = classId ? getClassDisplay(classId) : 'All';
+            XLSX.writeFile(wb, `analysis_${clsLabel}_${subject || 'all'}_T${term}_${year}.xlsx`);
             showToast('✅ Excel downloaded');
         });
 
         analysisDownloadPdfBtn.addEventListener('click', function() {
-            if (!currentAnalysisData) return;
             window.print();
+        });
+
+        viewResultsBtn.addEventListener('click', async function() {
+            const number = studentNumber.value.trim();
+            const term = studentTerm.value;
+            const year = studentYear.value;
+
+            if (!number) { showToast('⚠️ Please enter your student number', true); return; }
+            if (!term || !year) { showToast('⚠️ Please select term and year', true); return; }
+            if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
+
+            try {
+                showToast('🔄 Looking up your results...');
+                const { student, error } = await findStudentByNumber(number);
+                if (error) { showToast('❌ ' + error.message, true); return; }
+                if (!student) { showToast('❌ Student not found: ' + number, true); return; }
+
+                studentInfo.innerHTML = renderStudentInfoCard(student, term, year);
+
+                const { data: results, error: rErr } = await supabaseClient
+                    .from('results')
+                    .select('*')
+                    .eq('student_id', student.id)
+                    .eq('term', term)
+                    .eq('year', year);
+
+                if (rErr) throw rErr;
+
+                if (!results || results.length === 0) {
+                    resultsContent.innerHTML = `<div style="text-align:center;padding:40px;color:var(--ink-faint);">
+                        <i class="fas fa-inbox" style="font-size:48px;margin-bottom:16px;display:block;color:var(--border-strong);"></i>
+                        <p>No results found for Term ${escapeHtml(term)}, ${escapeHtml(year)}.</p>
+                    </div>`;
+                    studentResults.style.display = 'block';
+                    return;
+                }
+
+                const bySubject = {};
+                results.forEach(r => {
+                    if (!bySubject[r.subject]) bySubject[r.subject] = {};
+                    bySubject[r.subject][r.test_type] = r;
+                });
+
+                let html = `<div class="table-wrapper"><table>
+                    <thead><tr>
+                        <th>#</th><th>Subject</th><th>Test 1</th><th>Mid Test</th><th>End Term</th><th>Combined</th><th>Grade</th>
+                    </tr></thead><tbody>`;
+
+                let idx = 0;
+                Object.keys(bySubject).sort().forEach(subj => {
+                    idx++;
+                    const entry = bySubject[subj];
+                    const t1 = entry.test_1 ? entry.test_1.score : null;
+                    const mt = entry.mid_test ? entry.mid_test.score : null;
+                    const et = entry.end_term_test ? entry.end_term_test.score : null;
+                    const vals = [t1, mt, et].filter(v => v != null);
+                    const combined = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : null;
+                    const grade = combined != null ? getGrade(combined) : '-';
+                    const gradeCls = combined != null ? getGradeClass(combined) : '';
+                    html += `<tr>
+                        <td>${idx}</td>
+                        <td><strong>${escapeHtml(subj)}</strong></td>
+                        <td>${t1 != null ? t1 + '%' : '-'}</td>
+                        <td>${mt != null ? mt + '%' : '-'}</td>
+                        <td>${et != null ? et + '%' : '-'}</td>
+                        <td><strong>${combined != null ? combined + '%' : '-'}</strong></td>
+                        <td>${combined != null ? `<span class="badge ${gradeCls}">${grade}</span>` : '-'}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table></div>';
+                resultsContent.innerHTML = html;
+                studentResults.style.display = 'block';
+                showToast('✅ Results loaded');
+            } catch (err) {
+                showToast('❌ Error: ' + err.message, true);
+                console.error(err);
+            }
         });
 
         downloadResultsBtn.addEventListener('click', function() {
             window.print();
         });
 
-        viewResultsBtn.addEventListener('click', async function() {
-            if (!currentUser || currentUser.role !== 'student') {
-                const num = studentNumber.value.trim();
-                if (!num) { showToast('⚠️ Please enter your student number', true); return; }
-                const { student, error } = await findStudentByNumber(num);
-                if (error) { showToast('❌ ' + error.message, true); return; }
-                if (!student) { showToast('❌ Student not found. Please check your number.', true); return; }
-                currentUser = { role: 'student', id: student.student_number };
-                saveSession();
-                updateLoginUI();
-            }
-
-            const term = studentTerm.value;
-            const year = studentYear.value;
-            if (!term || !year) { showToast('⚠️ Please select term and year', true); return; }
-            if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
-
-            const { student, error } = await findStudentByNumber(studentNumber.value.trim());
-            if (error) { showToast('❌ ' + error.message, true); return; }
-            if (!student) { showToast('❌ Student not found', true); return; }
-
-            const { data: results, error: rErr } = await supabaseClient
-                .from('results')
-                .select('subject, score, test_type, comment')
-                .eq('student_id', student.id)
-                .eq('term', term)
-                .eq('year', year);
-
-            if (rErr) { showToast('❌ Error loading results', true); return; }
-
-            studentInfo.innerHTML = renderStudentInfoCard(student, term, year);
-
-            if (!results || results.length === 0) {
-                resultsContent.innerHTML = `<div style="text-align:center;padding:40px;color:var(--ink-faint);">
-                    <i class="fas fa-info-circle" style="font-size:40px;margin-bottom:10px;display:block;"></i>
-                    <p>No results found for Term ${term} ${year}.</p>
-                </div>`;
-                studentResults.style.display = 'block';
-                return;
-            }
-
-            const subjMap = {};
-            results.forEach(r => {
-                if (!subjMap[r.subject]) subjMap[r.subject] = {};
-                subjMap[r.subject][r.test_type] = r.score;
-            });
-
-            let html = `<div class="table-wrapper"><table>
-                <thead><tr>
-                    <th>Subject</th>
-                    <th>Test 1</th>
-                    <th>Mid Term</th>
-                    <th>End Term</th>
-                    <th>Average</th>
-                    <th>Grade</th>
-                </tr></thead><tbody>`;
-
-            const subjectNames = Object.keys(subjMap).sort();
-            subjectNames.forEach(subj => {
-                const entry = subjMap[subj];
-                const t1 = entry.test_1 != null ? entry.test_1 : '-';
-                const mid = entry.mid_test != null ? entry.mid_test : '-';
-                const end = entry.end_term_test != null ? entry.end_term_test : '-';
-                const scores = [entry.test_1, entry.mid_test, entry.end_term_test].filter(s => s != null);
-                const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
-                const grade = avg != null ? getGrade(avg) : '-';
-                const gradeCls = avg != null ? getGradeClass(avg) : '';
-                html += `<tr>
-                    <td><strong>${subj}</strong></td>
-                    <td>${t1}</td>
-                    <td>${mid}</td>
-                    <td>${end}</td>
-                    <td><strong>${avg != null ? avg + '%' : '-'}</strong></td>
-                    <td><span class="grade-display ${gradeCls}">${grade}</span></td>
-                </tr>`;
-            });
-            html += '</tbody></table></div>';
-
-            const allAvgs = subjectNames.map(subj => {
-                const entry = subjMap[subj];
-                const scores = [entry.test_1, entry.mid_test, entry.end_term_test].filter(s => s != null);
-                return scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
-            }).filter(a => a !== null);
-            const overallAvg = allAvgs.length ? Math.round(allAvgs.reduce((a,b)=>a+b,0)/allAvgs.length) : 0;
-            const overallGrade = getGrade(overallAvg);
-
-            html += `<div style="margin-top:16px;padding:16px;background:var(--marian-blue-tint);border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
-                <div><strong>Overall Average:</strong> ${overallAvg}%</div>
-                <div><strong>Overall Grade:</strong> <span class="badge ${getGradeClass(overallAvg)}" style="font-size:15px;padding:6px 16px;">${overallGrade}</span></div>
-            </div>`;
-
-            resultsContent.innerHTML = html;
-            studentResults.style.display = 'block';
-            showToast('✅ Results loaded');
-        });
-
         saveResultsBtn.addEventListener('click', async function() {
             if (!currentUser || currentUser.role !== 'teacher') { showToast('🔒 Teacher login required', true); return; }
-            if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
-
             const subject = teacherSubject.value;
-            const term = teacherTerm.value;
-            const year = teacherYear.value;
+            const term    = teacherTerm.value;
+            const year    = teacherYear.value;
             const testType = teacherTestType.value;
 
-            if (!subject || !term || !year || !testType) { showToast('⚠️ Please select subject, term, year and test type', true); return; }
+            if (!subject || !term || !year || !testType) { showToast('⚠️ Missing selection', true); return; }
 
-            const rows = resultsTableBody.querySelectorAll('tr[data-student-id]');
-            if (rows.length === 0) { showToast('⚠️ No students loaded', true); return; }
+            const rows = document.querySelectorAll('#resultsTableBody tr[data-student-id]');
+            if (rows.length === 0) { showToast('⚠️ No students to save', true); return; }
 
-            let saved = 0, errors = 0;
-            for (const row of rows) {
-                const studentId = row.dataset.studentId;
-                const scoreInput = row.querySelector('.score-input');
-                const commentInput = row.querySelector('.comment-input');
-                const scoreVal = scoreInput.value.trim();
-                const comment = commentInput ? commentInput.value.trim() : '';
+            try {
+                let saved = 0;
+                for (const row of rows) {
+                    const studentId = row.dataset.studentId;
+                    const scoreInput = row.querySelector('.score-input');
+                    const commentInput = row.querySelector('.comment-input');
+                    const scoreVal = scoreInput.value.trim();
+                    if (scoreVal === '') continue;
+                    const score = parseInt(scoreVal, 10);
+                    if (isNaN(score) || score < 0 || score > 100) continue;
+                    const comment = commentInput.value.trim();
 
-                if (scoreVal === '') continue;
-                const score = parseInt(scoreVal);
-                if (isNaN(score) || score < 0 || score > 100) { errors++; continue; }
-
-                try {
                     const { data: existing } = await supabaseClient
                         .from('results')
                         .select('id')
@@ -1991,23 +1984,88 @@
                         .maybeSingle();
 
                     if (existing) {
-                        await supabaseClient.from('results')
-                            .update({ score, comment, grade: getGrade(score) })
-                            .eq('id', existing.id);
+                        await supabaseClient.from('results').update({ score, comment }).eq('id', existing.id);
                     } else {
-                        await supabaseClient.from('results')
-                            .insert({ student_id: studentId, subject, term, year, test_type: testType, score, comment, grade: getGrade(score) });
+                        await supabaseClient.from('results').insert({
+                            student_id: studentId, subject, term, year, test_type: testType, score, comment
+                        });
                     }
                     saved++;
-                } catch (e) {
-                    console.error('Save error for student', studentId, e);
-                    errors++;
                 }
-            }
+                showToast(`✅ Saved ${saved} result(s)`);
+            } catch (err) { showToast('❌ Error: ' + err.message, true); console.error(err); }
+        });
 
-            if (saved > 0) showToast(`✅ ${saved} result(s) saved successfully!`);
-            if (errors > 0) showToast(`⚠️ ${errors} error(s) occurred. Check console.`, true);
-            loadAdminStats();
+        /* ===== EXCEL IMPORT (TEACHER) ===== */
+        teacherImportArea.addEventListener('click', () => teacherFileInput.click());
+        teacherFileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) handleTeacherFile(this.files[0]);
+        });
+        ['dragover','dragenter'].forEach(evt => teacherImportArea.addEventListener(evt, e => { e.preventDefault(); teacherImportArea.classList.add('dragover'); }));
+        ['dragleave','drop'].forEach(evt => teacherImportArea.addEventListener(evt, e => { e.preventDefault(); teacherImportArea.classList.remove('dragover'); }));
+        teacherImportArea.addEventListener('drop', function(e) {
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) handleTeacherFile(e.dataTransfer.files[0]);
+        });
+
+        function handleTeacherFile(file) {
+            if (!file.name.match(/\.(xlsx|xls)$/i)) { showToast('❌ Please upload .xlsx or .xls file', true); return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                    if (!json || json.length < 2) { showToast('❌ File is empty or missing data', true); return; }
+
+                    const header = json[0].map(h => String(h || '').trim().toLowerCase());
+                    const numIdx = header.findIndex(h => h.includes('number') || h.includes('student'));
+                    const scoreIdx = header.findIndex(h => h.includes('score') || h.includes('mark'));
+
+                    if (numIdx === -1 || scoreIdx === -1) {
+                        showToast('❌ File must have "Student Number" and "Score" columns', true);
+                        return;
+                    }
+
+                    const records = [];
+                    for (let i = 1; i < json.length; i++) {
+                        const row = json[i];
+                        if (!row || !row[numIdx]) continue;
+                        const num = String(row[numIdx]).trim();
+                        const score = parseFloat(row[scoreIdx]);
+                        if (!num || isNaN(score)) continue;
+                        records.push({ student_number: num, score: Math.round(score) });
+                    }
+
+                    if (records.length === 0) { showToast('❌ No valid records found', true); return; }
+
+                    teacherImportData = records;
+                    let html = '<table><thead><tr><th>#</th><th>Student Number</th><th>Score</th></tr></thead><tbody>';
+                    records.forEach((r, i) => {
+                        html += `<tr><td>${i+1}</td><td>${escapeHtml(r.student_number)}</td><td>${r.score}%</td></tr>`;
+                    });
+                    html += '</tbody></table>';
+                    teacherImportPreview.innerHTML = html;
+                    teacherImportPreview.style.display = 'block';
+                    teacherImportBtn.style.display = 'inline-flex';
+                    teacherImportClearBtn.style.display = 'inline-flex';
+                    teacherImportStatus.textContent = `✅ ${records.length} records ready to import`;
+                } catch (err) {
+                    showToast('❌ Failed to parse file: ' + err.message, true);
+                    console.error(err);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        teacherImportClearBtn.addEventListener('click', function() {
+            teacherImportData = null;
+            teacherImportPreview.innerHTML = '';
+            teacherImportPreview.style.display = 'none';
+            teacherImportBtn.style.display = 'none';
+            teacherImportClearBtn.style.display = 'none';
+            teacherImportStatus.textContent = '';
+            teacherFileInput.value = '';
         });
 
         teacherImportLoadBtn.addEventListener('click', function() {
@@ -2016,69 +2074,13 @@
             const term = teacherImportTerm.value;
             const year = teacherImportYear.value;
             const tt = teacherImportTestType.value;
-            if (!cls || !subj || !term || !year || !tt) {
-                showToast('⚠️ Please select all fields before loading', true);
-                return;
-            }
-            teacherImportArea.style.display = 'block';
-            teacherImportStatus.textContent = 'Ready. Click the area below to upload an Excel file.';
-        });
-
-        teacherImportArea.addEventListener('click', () => teacherFileInput.click());
-        teacherImportArea.addEventListener('dragover', e => { e.preventDefault(); teacherImportArea.classList.add('dragover'); });
-        teacherImportArea.addEventListener('dragleave', () => teacherImportArea.classList.remove('dragover'));
-        teacherImportArea.addEventListener('drop', e => {
-            e.preventDefault();
-            teacherImportArea.classList.remove('dragover');
-            if (e.dataTransfer.files.length) handleTeacherFile(e.dataTransfer.files[0]);
-        });
-        teacherFileInput.addEventListener('change', function() {
-            if (this.files.length) handleTeacherFile(this.files[0]);
-        });
-
-        function handleTeacherFile(file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
-                    if (jsonData.length === 0) { showToast('⚠️ No data found in file', true); return; }
-
-                    teacherImportData = jsonData;
-                    let html = '<table><thead><tr><th>#</th><th>Student Number</th><th>Score</th></tr></thead><tbody>';
-                    jsonData.forEach((row, i) => {
-                        const num = row['Student Number'] || row['student_number'] || row['Number'] || row['number'] || Object.values(row)[0] || '';
-                        const score = row['Score'] || row['score'] || Object.values(row)[1] || '';
-                        html += `<tr><td>${i+1}</td><td>${num}</td><td>${score}</td></tr>`;
-                    });
-                    html += '</tbody></table>';
-                    teacherImportPreview.innerHTML = html;
-                    teacherImportPreview.style.display = 'block';
-                    teacherImportBtn.style.display = 'inline-flex';
-                    teacherImportClearBtn.style.display = 'inline-flex';
-                    teacherImportStatus.textContent = `✅ ${jsonData.length} rows loaded. Ready to import.`;
-                } catch (err) {
-                    showToast('❌ Error reading Excel: ' + err.message, true);
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        teacherImportClearBtn.addEventListener('click', function() {
-            teacherImportData = null;
-            teacherImportPreview.style.display = 'none';
-            teacherImportBtn.style.display = 'none';
-            teacherImportClearBtn.style.display = 'none';
-            teacherFileInput.value = '';
-            teacherImportStatus.textContent = '';
+            if (!cls || !subj || !term || !year || !tt) { showToast('⚠️ Select all import fields first', true); return; }
+            showToast('🔄 Ready to upload Excel file');
         });
 
         teacherImportBtn.addEventListener('click', async function() {
-            if (!teacherImportData || teacherImportData.length === 0) { showToast('⚠️ No data to import', true); return; }
             if (!currentUser || currentUser.role !== 'teacher') { showToast('🔒 Teacher login required', true); return; }
-            if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
+            if (!teacherImportData || teacherImportData.length === 0) { showToast('⚠️ No data to import', true); return; }
 
             const cls = teacherImportClass.value;
             const subj = teacherImportSubject.value;
@@ -2086,93 +2088,95 @@
             const year = teacherImportYear.value;
             const tt = teacherImportTestType.value;
 
-            if (!cls || !subj || !term || !year || !tt) { showToast('⚠️ Please select all fields', true); return; }
+            if (!cls || !subj || !term || !year || !tt) { showToast('⚠️ Select all import fields first', true); return; }
+            if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
 
-            let imported = 0, failed = 0;
-            for (const row of teacherImportData) {
-                const num = String(row['Student Number'] || row['student_number'] || row['Number'] || row['number'] || Object.values(row)[0] || '').trim();
-                const scoreRaw = row['Score'] || row['score'] || Object.values(row)[1] || '';
-                const score = parseInt(scoreRaw);
-                if (!num || isNaN(score) || score < 0 || score > 100) { failed++; continue; }
+            try {
+                showToast('🔄 Importing...');
+                let imported = 0;
+                for (const rec of teacherImportData) {
+                    const { data: student } = await supabaseClient
+                        .from('students').select('id').eq('student_number', rec.student_number).maybeSingle();
+                    if (!student) continue;
 
-                const { student, error: sErr } = await findStudentByNumber(num);
-                if (sErr || !student) { failed++; continue; }
-
-                try {
                     const { data: existing } = await supabaseClient
-                        .from('results')
-                        .select('id')
-                        .eq('student_id', student.id)
-                        .eq('subject', subj)
-                        .eq('term', term)
-                        .eq('year', year)
-                        .eq('test_type', tt)
-                        .maybeSingle();
+                        .from('results').select('id')
+                        .eq('student_id', student.id).eq('subject', subj)
+                        .eq('term', term).eq('year', year).eq('test_type', tt).maybeSingle();
 
                     if (existing) {
-                        await supabaseClient.from('results').update({ score, grade: getGrade(score) }).eq('id', existing.id);
+                        await supabaseClient.from('results').update({ score: rec.score }).eq('id', existing.id);
                     } else {
                         await supabaseClient.from('results').insert({
-                            student_id: student.id, subject: subj, term, year,
-                            test_type: tt, score, grade: getGrade(score)
+                            student_id: student.id, subject: subj, term, year, test_type: tt, score: rec.score, comment: ''
                         });
                     }
                     imported++;
-                } catch (e) { failed++; }
-            }
-
-            showToast(`✅ ${imported} results imported. ${failed > 0 ? failed + ' failed.' : ''}`, failed > 0);
-            teacherImportData = null;
-            teacherImportPreview.style.display = 'none';
-            teacherImportBtn.style.display = 'none';
-            teacherImportClearBtn.style.display = 'none';
-            teacherFileInput.value = '';
-            teacherImportStatus.textContent = `Import complete: ${imported} succeeded, ${failed} failed.`;
-            loadAdminStats();
+                }
+                showToast(`✅ Imported ${imported} result(s)`);
+                teacherImportClearBtn.click();
+            } catch (err) { showToast('❌ Error: ' + err.message, true); console.error(err); }
         });
 
-        bulkRegisterBtn.addEventListener('click', function() {
-            if (!currentUser || currentUser.role !== 'admin') { showToast('🔒 Admin login required', true); return; }
-            bulkFileInput.click();
-        });
-
-        bulkImportArea.addEventListener('click', () => { if (currentUser && currentUser.role === 'admin') bulkFileInput.click(); });
-        bulkImportArea.addEventListener('dragover', e => { e.preventDefault(); bulkImportArea.classList.add('dragover'); });
-        bulkImportArea.addEventListener('dragleave', () => bulkImportArea.classList.remove('dragover'));
-        bulkImportArea.addEventListener('drop', e => {
-            e.preventDefault();
-            bulkImportArea.classList.remove('dragover');
-            if (e.dataTransfer.files.length) handleBulkFile(e.dataTransfer.files[0]);
-        });
+        /* ===== BULK REGISTER STUDENTS ===== */
+        bulkImportArea.addEventListener('click', () => bulkFileInput.click());
         bulkFileInput.addEventListener('change', function() {
-            if (this.files.length) handleBulkFile(this.files[0]);
+            if (this.files && this.files[0]) handleBulkFile(this.files[0]);
+        });
+        ['dragover','dragenter'].forEach(evt => bulkImportArea.addEventListener(evt, e => { e.preventDefault(); bulkImportArea.classList.add('dragover'); }));
+        ['dragleave','drop'].forEach(evt => bulkImportArea.addEventListener(evt, e => { e.preventDefault(); bulkImportArea.classList.remove('dragover'); }));
+        bulkImportArea.addEventListener('drop', function(e) {
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) handleBulkFile(e.dataTransfer.files[0]);
         });
 
         function handleBulkFile(file) {
+            if (!file.name.match(/\.(xlsx|xls)$/i)) { showToast('❌ Please upload .xlsx or .xls file', true); return; }
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
-                    if (jsonData.length === 0) { showToast('⚠️ No data found in file', true); return; }
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                    if (!json || json.length < 2) { showToast('❌ File is empty or missing data', true); return; }
 
-                    bulkData = jsonData;
-                    let html = '<table><thead><tr><th>#</th><th>Student Number</th><th>Name</th></tr></thead><tbody>';
-                    jsonData.forEach((row, i) => {
-                        const num = row['Student Number'] || row['student_number'] || row['Number'] || row['number'] || Object.values(row)[0] || '';
-                        const name = row['Name'] || row['name'] || row['Full Name'] || row['full_name'] || Object.values(row)[1] || '';
-                        html += `<tr><td>${i+1}</td><td>${num}</td><td>${name}</td></tr>`;
+                    const header = json[0].map(h => String(h || '').trim().toLowerCase());
+                    const numIdx = header.findIndex(h => h.includes('number') || h.includes('student'));
+                    const nameIdx = header.findIndex(h => h.includes('name'));
+                    const classIdx = header.findIndex(h => h.includes('class'));
+
+                    if (numIdx === -1 || nameIdx === -1) {
+                        showToast('❌ File must have "Student Number" and "Name" columns', true);
+                        return;
+                    }
+
+                    const records = [];
+                    for (let i = 1; i < json.length; i++) {
+                        const row = json[i];
+                        if (!row || !row[numIdx] || !row[nameIdx]) continue;
+                        records.push({
+                            student_number: String(row[numIdx]).trim(),
+                            name: String(row[nameIdx]).trim(),
+                            class: classIdx !== -1 && row[classIdx] ? String(row[classIdx]).trim() : null
+                        });
+                    }
+
+                    if (records.length === 0) { showToast('❌ No valid records found', true); return; }
+
+                    bulkData = records;
+                    let html = '<table><thead><tr><th>#</th><th>Student Number</th><th>Name</th><th>Class</th></tr></thead><tbody>';
+                    records.forEach((r, i) => {
+                        html += `<tr><td>${i+1}</td><td>${escapeHtml(r.student_number)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.class || '-')}</td></tr>`;
                     });
                     html += '</tbody></table>';
                     bulkImportPreview.innerHTML = html;
                     bulkImportPreview.style.display = 'block';
                     bulkConfirmImportBtn.style.display = 'inline-flex';
                     bulkClearPreviewBtn.style.display = 'inline-flex';
-                    bulkImportStatus.textContent = `✅ ${jsonData.length} rows loaded. Ready to register.`;
+                    bulkImportStatus.textContent = `✅ ${records.length} students ready to register`;
                 } catch (err) {
-                    showToast('❌ Error reading Excel: ' + err.message, true);
+                    showToast('❌ Failed to parse file: ' + err.message, true);
+                    console.error(err);
                 }
             };
             reader.readAsArrayBuffer(file);
@@ -2180,76 +2184,66 @@
 
         bulkClearPreviewBtn.addEventListener('click', function() {
             bulkData = null;
+            bulkImportPreview.innerHTML = '';
             bulkImportPreview.style.display = 'none';
             bulkConfirmImportBtn.style.display = 'none';
             bulkClearPreviewBtn.style.display = 'none';
-            bulkFileInput.value = '';
             bulkImportStatus.textContent = '';
-        });
-
-        bulkConfirmImportBtn.addEventListener('click', async function() {
-            if (!bulkData || bulkData.length === 0) { showToast('⚠️ No data to register', true); return; }
-            if (!currentUser || currentUser.role !== 'admin') { showToast('🔒 Admin login required', true); return; }
-            if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
-
-            const defaultClass = bulkClassSelect.value;
-            let added = 0, failed = 0;
-            for (const row of bulkData) {
-                const num = String(row['Student Number'] || row['student_number'] || row['Number'] || row['number'] || Object.values(row)[0] || '').trim();
-                const name = String(row['Name'] || row['name'] || row['Full Name'] || row['full_name'] || Object.values(row)[1] || '').trim();
-                const classId = row['Class'] || row['class'] || defaultClass;
-                if (!num || !name || !classId) { failed++; continue; }
-
-                try {
-                    const { data: existing } = await supabaseClient.from('students').select('id').eq('student_number', num).maybeSingle();
-                    if (existing) {
-                        await supabaseClient.from('students').update({ name, class: String(classId) }).eq('id', existing.id);
-                    } else {
-                        await supabaseClient.from('students').insert({ student_number: num, name, class: String(classId) });
-                    }
-                    added++;
-                } catch (e) { failed++; }
-            }
-
-            showToast(`✅ ${added} student(s) registered. ${failed > 0 ? failed + ' failed.' : ''}`, failed > 0);
-            bulkData = null;
-            bulkImportPreview.style.display = 'none';
-            bulkConfirmImportBtn.style.display = 'none';
-            bulkClearPreviewBtn.style.display = 'none';
             bulkFileInput.value = '';
-            bulkImportStatus.textContent = `Registration complete: ${added} succeeded, ${failed} failed.`;
-            loadStudents(); loadAdminStats(); loadClasses();
         });
 
         bulkRegisterTemplateBtn.addEventListener('click', function() {
-            const ws = XLSX.utils.json_to_sheet([
-                { 'Student Number': '2024-001', 'Name': 'Mary Mwansa' },
-                { 'Student Number': '2024-002', 'Name': 'John Banda' }
-            ]);
+            const wsData = [['Student Number', 'Name', 'Class']];
+            wsData.push(['2025-001', 'John Banda', 'Form 1 A']);
             const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
             XLSX.utils.book_append_sheet(wb, ws, 'Students');
-            XLSX.writeFile(wb, 'Student_Registration_Template.xlsx');
+            XLSX.writeFile(wb, 'student_register_template.xlsx');
             showToast('✅ Template downloaded');
         });
 
-        // Tab navigation
+        bulkRegisterBtn.addEventListener('click', function() {
+            bulkFileInput.click();
+        });
+
+        bulkConfirmImportBtn.addEventListener('click', async function() {
+            if (!currentUser || currentUser.role !== 'admin') { showToast('🔒 Admin login required', true); return; }
+            if (!bulkData || bulkData.length === 0) { showToast('⚠️ No data to register', true); return; }
+            const defaultClass = bulkClassSelect.value;
+            if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
+
+            try {
+                let added = 0;
+                for (const rec of bulkData) {
+                    const cls = rec.class || defaultClass;
+                    if (!cls) continue;
+                    const { error } = await supabaseClient.from('students').insert({
+                        student_number: rec.student_number,
+                        name: rec.name,
+                        class: String(cls)
+                    });
+                    if (!error) added++;
+                }
+                showToast(`✅ Registered ${added} student(s)`);
+                bulkClearPreviewBtn.click();
+                loadStudents(); loadAdminStats(); loadClasses();
+            } catch (err) { showToast('❌ Error: ' + err.message, true); console.error(err); }
+        });
+
+        /* ===== INIT ===== */
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', function() {
+                const tab = this.dataset.tab;
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
                 this.classList.add('active');
-                const target = document.getElementById(this.dataset.tab + 'Section');
-                if (target) target.classList.add('active');
-                try { localStorage.setItem(TAB_KEY, this.dataset.tab); } catch (e) {}
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                const sec = document.getElementById(tab + 'Section');
+                if (sec) sec.classList.add('active');
+                try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
             });
         });
 
-        // Start everything when DOM is ready
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initSupabase);
-        } else {
-            initSupabase();
-        }
+        initSupabase();
     })();
     </script>
 </body>
