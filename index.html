@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>Student Result System</title>
+    <title> Student Result System </title>
     <meta name="theme-color" content="#1a237e">
-    <meta name="description" content="Student Result System - CJ-DigitalProducts, Zambia.">
+    <meta name="description" content=" Student Result System  - CJ-DiditalProducts, Zambia.">
 
     <script>
         try { window.va = window.va || function() { (window.vaq = window.vaq || []).push(arguments); }; } catch (e) {}
@@ -186,30 +186,6 @@
             body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
             @page { size: A4 landscape; margin: 8mm 10mm; }
         }
-
-        /* ===== CONTRIBUTIONS / SUPPORT ===== */
-        .support-card { border-top-color: #8C2F2F; }
-        .support-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-        .support-tab { padding: 10px 20px; border-radius: 30px; background: var(--paper); border: 1px solid var(--border); cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ink-soft); transition: all .2s; display: flex; align-items: center; gap: 7px; }
-        .support-tab:hover { background: var(--marian-blue-tint); border-color: var(--marian-blue); }
-        .support-tab.active { background: var(--marian-blue); color: #fff; border-color: var(--marian-blue); }
-        .support-pane { display: none; }
-        .support-pane.active { display: block; }
-        .support-step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--border); }
-        .support-step:last-child { border-bottom: none; }
-        .support-step .step-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--gold-tint); color: var(--gold-dark); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-        .support-step .step-body { flex: 1; font-size: 13.5px; color: var(--ink); }
-        .support-step .step-body strong { color: var(--marian-blue); }
-        .support-step .step-body .hint { display: block; font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
-        .support-code { font-family: var(--font-mono); background: var(--paper); border: 1px dashed var(--border-strong); border-radius: 8px; padding: 2px 8px; font-size: 13px; color: var(--oxblood); font-weight: 600; }
-        .account-box { background: var(--paper); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-        .account-box .account-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
-        .account-box .account-row:last-child { border-bottom: none; }
-        .account-box .account-row .k { color: var(--ink-faint); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
-        .account-box .account-row .v { color: var(--ink); font-weight: 600; text-align: right; word-break: break-word; }
-        .copy-btn { background: none; border: 1px solid var(--border-strong); border-radius: 8px; padding: 2px 8px; font-size: 11px; color: var(--ink-soft); cursor: pointer; margin-left: 6px; }
-        .copy-btn:hover { background: var(--marian-blue); color: #fff; border-color: var(--marian-blue); }
-        .support-note { font-size: 12px; color: var(--ink-faint); text-align: center; margin-top: 16px; }
     </style>
 </head>
 <body>
@@ -230,7 +206,7 @@
                 <img id="schoolLogoImg" src="coat-arms.png" alt="School Logo" onerror="handleLogoError(this)">
             </div>
             <div class="ministry">Ministry of Education</div>
-            <h1 id="schoolNameHeader">Student Result System</h1>
+            <h1 id="schoolNameHeader"> Student Result System </h1>
             <div class="motto" id="schoolMottoHeader">Centre of excellence</div>
         </div>
     </div>
@@ -301,7 +277,6 @@
             <button class="tab-btn active" data-tab="student"><i class="fas fa-user-graduate"></i> Student</button>
             <button class="tab-btn" data-tab="teacher" id="teacherTabBtn"><i class="fas fa-chalkboard-teacher"></i> Teacher</button>
             <button class="tab-btn" data-tab="admin" id="adminTabBtn"><i class="fas fa-user-shield"></i> Admin</button>
-            <button class="tab-btn" data-tab="support"><i class="fas fa-hand-holding-heart"></i> Support</button>
         </div>
 
         <div class="section active" id="studentSection">
@@ -526,60 +501,7 @@
             </div>
         </div>
 
-        <!-- ===== SUPPORT / CONTRIBUTIONS ===== -->
-        <div class="section" id="supportSection">
-            <div class="card support-card">
-                <div class="card-header">
-                    <h2><i class="fas fa-hand-holding-heart" style="color:var(--oxblood);"></i> Support / Contributions</h2>
-                    <span class="subtitle">Help keep this system running</span>
-                </div>
-
-                <div class="support-tabs" id="supportTabs">
-                    <button class="support-tab active" data-support="airtelPane"><i class="fas fa-mobile-alt"></i> Airtel Money</button>
-                    <button class="support-tab" data-support="bankPane"><i class="fas fa-university"></i> Bank Transfer</button>
-                    <button class="support-tab" data-support="mtnPane"><i class="fas fa-phone"></i> MTN Mobile</button>
-                </div>
-
-                <!-- Airtel Money -->
-                <div class="support-pane active" id="airtelPane">
-                    <div class="support-step"><span class="step-num">1</span><div class="step-body">Dial <span class="support-code">*115#</span></div></div>
-                    <div class="support-step"><span class="step-num">2</span><div class="step-body">Select option <strong>4</strong> — "Make Payment"</div></div>
-                    <div class="support-step"><span class="step-num">3</span><div class="step-body">Select option <strong>6</strong> — "Goods &amp; Services"</div></div>
-                    <div class="support-step"><span class="step-num">4</span><div class="step-body">Select <strong>1</strong> — "Enter Merchant Code"</div></div>
-                    <div class="support-step"><span class="step-num">5</span><div class="step-body">Enter Business Name: <span class="support-code">ZAFES</span></div></div>
-                    <div class="support-step"><span class="step-num">6</span><div class="step-body">Enter Amount</div></div>
-                    <div class="support-step"><span class="step-num">7</span><div class="step-body">Enter Reference</div></div>
-                    <div class="support-step"><span class="step-num">8</span><div class="step-body">Enter PIN<span class="hint">Confirm and you're done — thank you!</span></div></div>
-                </div>
-
-                <!-- Bank Transfer -->
-                <div class="support-pane" id="bankPane">
-                    <div class="account-box">
-                        <div class="account-row"><span class="k">Bank Name</span><span class="v">ZANACO</span></div>
-                        <div class="account-row"><span class="k">Account Name</span><span class="v">Zambia Fellowship of Evangelical Students</span></div>
-                        <div class="account-row"><span class="k">Account Number</span><span class="v">1010580400139 <button class="copy-btn" data-copy="1010580400139">Copy</button></span></div>
-                        <div class="account-row"><span class="k">Branch</span><span class="v">Cairo Road Business Centre</span></div>
-                        <div class="account-row"><span class="k">Swift Code</span><span class="v">ZNCOZMLU <button class="copy-btn" data-copy="ZNCOZMLU">Copy</button></span></div>
-                    </div>
-                </div>
-
-                <!-- MTN Mobile Money -->
-                <div class="support-pane" id="mtnPane">
-                    <div class="account-box">
-                        <div class="account-row"><span class="k">Name</span><span class="v">Zambia Fellowship of Evangelical Students</span></div>
-                        <div class="account-row"><span class="k">Mobile Number</span><span class="v">0766715366 <button class="copy-btn" data-copy="0766715366">Copy</button></span></div>
-                    </div>
-                    <div class="support-step" style="margin-top:12px;">
-                        <span class="step-num"><i class="fas fa-info-circle"></i></span>
-                        <div class="step-body">Dial <span class="support-code">*303#</span>, choose Send Money, enter the number above and the amount.<span class="hint">Confirm the recipient name before sending.</span></div>
-                    </div>
-                </div>
-
-                <div class="support-note"><i class="fas fa-heart" style="color:var(--oxblood);"></i> Thank you for supporting ZAFES.</div>
-            </div>
-        </div>
-
-        <div class="footer-note">Student Result System · CJ. · Under ICT &copy; 2026</div>
+        <div class="footer-note"> Student Result System  · Mfurila District · Under ICT &copy; 2026</div>
     </div>
 
     <div class="toast" id="globalToast"><i class="fas fa-check-circle"></i> <span id="toastMsg">Saved</span></div>
@@ -760,7 +682,7 @@
 
         const SCHOOL_CONFIG = {
             schools: {
-                'LGSS': { code:'LGSS', name:'Student Result System', motto:'Centre of excellence', logo:'coat-arms.png', theme:{primary:'#1a237e',secondary:'#B8862E'}, location:'CJ.' },
+                'LGSS': { code:'LGSS', name:' Student Result System ', motto:'Centre of excellence', logo:'coat-arms.png', theme:{primary:'#1a237e',secondary:'#B8862E'}, location:'Mfurila District' },
                 'SMS':  { code:'SMS',  name:"St. Mary's Secondary School", motto:'Excellence Through Faith', logo:'coat-arms.png', theme:{primary:'#8B0000',secondary:'#DAA520'}, location:'Lusaka District' },
                 'NPS':  { code:'NPS',  name:'Northern Province School',  motto:'Knowledge is Power', logo:'coat-arms.png', theme:{primary:'#006400',secondary:'#FFD700'}, location:'Northern Province' }
             }
@@ -1266,8 +1188,6 @@
             loadStudents();
             updateLoginUI();
             setupAdminTabs();
-            setupSupportTabs();
-            setupCopyButtons();
             restoreSession();
         }
 
@@ -2223,6 +2143,7 @@
                     const header = json[0].map(h => String(h || '').trim().toLowerCase());
                     const numIdx = header.findIndex(h => h.includes('number') || h.includes('student'));
                     const nameIdx = header.findIndex(h => h.includes('name'));
+                    const classIdx = header.findIndex(h => h.includes('class'));
 
                     if (numIdx === -1 || nameIdx === -1) {
                         showToast('❌ File must have "Student Number" and "Name" columns', true);
@@ -2232,26 +2153,27 @@
                     const records = [];
                     for (let i = 1; i < json.length; i++) {
                         const row = json[i];
-                        if (!row || !row[numIdx]) continue;
-                        const num = String(row[numIdx]).trim();
-                        const name = String(row[nameIdx] || '').trim();
-                        if (!num || !name) continue;
-                        records.push({ student_number: num, name });
+                        if (!row || !row[numIdx] || !row[nameIdx]) continue;
+                        records.push({
+                            student_number: String(row[numIdx]).trim(),
+                            name: String(row[nameIdx]).trim(),
+                            class: classIdx !== -1 && row[classIdx] ? String(row[classIdx]).trim() : null
+                        });
                     }
 
                     if (records.length === 0) { showToast('❌ No valid records found', true); return; }
 
                     bulkData = records;
-                    let html = '<table><thead><tr><th>#</th><th>Student Number</th><th>Name</th></tr></thead><tbody>';
+                    let html = '<table><thead><tr><th>#</th><th>Student Number</th><th>Name</th><th>Class</th></tr></thead><tbody>';
                     records.forEach((r, i) => {
-                        html += `<tr><td>${i+1}</td><td>${escapeHtml(r.student_number)}</td><td>${escapeHtml(r.name)}</td></tr>`;
+                        html += `<tr><td>${i+1}</td><td>${escapeHtml(r.student_number)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.class || '-')}</td></tr>`;
                     });
                     html += '</tbody></table>';
                     bulkImportPreview.innerHTML = html;
                     bulkImportPreview.style.display = 'block';
                     bulkConfirmImportBtn.style.display = 'inline-flex';
                     bulkClearPreviewBtn.style.display = 'inline-flex';
-                    bulkImportStatus.textContent = `✅ ${records.length} records ready to register`;
+                    bulkImportStatus.textContent = `✅ ${records.length} students ready to register`;
                 } catch (err) {
                     showToast('❌ Failed to parse file: ' + err.message, true);
                     console.error(err);
@@ -2271,11 +2193,12 @@
         });
 
         bulkRegisterTemplateBtn.addEventListener('click', function() {
-            const wsData = [['Student Number', 'Name']];
+            const wsData = [['Student Number', 'Name', 'Class']];
+            wsData.push(['2025-001', 'John Banda', 'Form 1 A']);
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(wsData);
             XLSX.utils.book_append_sheet(wb, ws, 'Students');
-            XLSX.writeFile(wb, 'student_bulk_template.xlsx');
+            XLSX.writeFile(wb, 'student_register_template.xlsx');
             showToast('✅ Template downloaded');
         });
 
@@ -2285,25 +2208,21 @@
 
         bulkConfirmImportBtn.addEventListener('click', async function() {
             if (!currentUser || currentUser.role !== 'admin') { showToast('🔒 Admin login required', true); return; }
-            if (!bulkData || bulkData.length === 0) { showToast('⚠️ No data to import', true); return; }
-            const className = bulkClassSelect.value;
-            if (!className) { showToast('⚠️ Please select a default class', true); return; }
+            if (!bulkData || bulkData.length === 0) { showToast('⚠️ No data to register', true); return; }
+            const defaultClass = bulkClassSelect.value;
             if (!supabaseClient || !isConnected) { showToast('⚠️ Database not connected', true); return; }
 
             try {
-                showToast('🔄 Registering students...');
                 let added = 0;
                 for (const rec of bulkData) {
-                    const { data: existing } = await supabaseClient
-                        .from('students').select('id').eq('student_number', rec.student_number).maybeSingle();
-                    if (existing) continue;
-
-                    await supabaseClient.from('students').insert({
+                    const cls = rec.class || defaultClass;
+                    if (!cls) continue;
+                    const { error } = await supabaseClient.from('students').insert({
                         student_number: rec.student_number,
                         name: rec.name,
-                        class: String(className)
+                        class: String(cls)
                     });
-                    added++;
+                    if (!error) added++;
                 }
                 showToast(`✅ Registered ${added} student(s)`);
                 bulkClearPreviewBtn.click();
@@ -2311,71 +2230,20 @@
             } catch (err) { showToast('❌ Error: ' + err.message, true); console.error(err); }
         });
 
-        /* ===== SUPPORT TABS + COPY BUTTONS ===== */
-        function setupSupportTabs() {
-            const tabs = document.querySelectorAll('#supportTabs .support-tab');
-            const panes = document.querySelectorAll('.support-pane');
-            tabs.forEach(tab => {
-                if (tab.dataset.bound === 'true') return;
-                tab.dataset.bound = 'true';
-                tab.addEventListener('click', function() {
-                    const target = this.dataset.support;
-                    tabs.forEach(t => t.classList.remove('active'));
-                    this.classList.add('active');
-                    panes.forEach(p => p.classList.remove('active'));
-                    const el = document.getElementById(target);
-                    if (el) el.classList.add('active');
-                });
+        /* ===== INIT ===== */
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tab = this.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                const sec = document.getElementById(tab + 'Section');
+                if (sec) sec.classList.add('active');
+                try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
             });
-        }
-
-        function setupCopyButtons() {
-            document.querySelectorAll('.copy-btn').forEach(btn => {
-                if (btn.dataset.bound === 'true') return;
-                btn.dataset.bound = 'true';
-                btn.addEventListener('click', async function() {
-                    const text = this.dataset.copy || '';
-                    try {
-                        if (navigator.clipboard && window.isSecureContext) {
-                            await navigator.clipboard.writeText(text);
-                        } else {
-                            const ta = document.createElement('textarea');
-                            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-                            document.body.appendChild(ta); ta.select();
-                            document.execCommand('copy'); document.body.removeChild(ta);
-                        }
-                        showToast('📋 Copied: ' + text);
-                    } catch (e) {
-                        showToast('❌ Could not copy — please copy manually', true);
-                    }
-                });
-            });
-        }
-
-        /* ===== TAB NAVIGATION ===== */
-        function setupTabNav() {
-            const buttons = document.querySelectorAll('.tab-btn');
-            buttons.forEach(btn => {
-                if (btn.dataset.bound === 'true') return;
-                btn.dataset.bound = 'true';
-                btn.addEventListener('click', function() {
-                    const tab = this.dataset.tab;
-                    buttons.forEach(b => b.classList.remove('active'));
-                    this.classList.add('active');
-                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-                    const section = document.getElementById(tab + 'Section');
-                    if (section) section.classList.add('active');
-                    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
-                });
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            setupTabNav();
-            setupSupportTabs();
-            setupCopyButtons();
-            initSupabase();
         });
+
+        initSupabase();
     })();
     </script>
 </body>
